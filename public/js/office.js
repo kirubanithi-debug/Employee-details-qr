@@ -73,12 +73,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       `);
     }
     if (item.email) {
-      metaRows.push(`
-        <a href="mailto:${escapeHtml(item.email)}" class="office-meta-chip">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <span>${escapeHtml(item.email)}</span>
-        </a>
-      `);
+      const emails = String(item.email)
+        .split(/[,;\n]+/)
+        .map(e => e.trim())
+        .filter(Boolean);
+      emails.forEach(emailAddr => {
+        metaRows.push(`
+          <a href="mailto:${escapeHtml(emailAddr)}" class="office-meta-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>${escapeHtml(emailAddr)}</span>
+          </a>
+        `);
+      });
     }
     if (item.hours) {
       metaRows.push(`

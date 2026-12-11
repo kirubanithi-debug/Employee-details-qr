@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         storageHealthBanner.style.display = 'none';
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Drag and Drop Handling - Employee Photo
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       previewImg.src = e.target.result;
       previewName.textContent = file.name;
       previewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-      
+
       dropArea.style.display = 'none';
       previewContainer.classList.add('active');
     };
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         companyPreviewImg.src = e.target.result;
         companyPreviewName.textContent = file.name;
         companyPreviewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-        
+
         companyDropArea.style.display = 'none';
         companyPreviewContainer.classList.add('active');
       };
@@ -785,8 +785,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="text" class="office-input branch-phone-input" value="${escapeHtml(b.phone || '')}" placeholder="+91 98765 43210">
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Email <span class="form-hint">(Optional)</span></label>
-            <input type="email" class="office-input branch-email-input" value="${escapeHtml(b.email || '')}" placeholder="branch@company.com">
+            <label class="form-label">Email(s) <span class="form-hint">(Optional, separate multiple with commas)</span></label>
+            <input type="text" class="office-input branch-email-input" value="${escapeHtml(b.email || '')}" placeholder="branch@company.com, support@company.com">
           </div>
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label">Working Hours <span class="form-hint">(Optional)</span></label>
