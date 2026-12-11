@@ -52,3 +52,32 @@ drop policy if exists "Allow public upload access to employee photos" on storage
 create policy "Allow public upload access to employee photos"
   on storage.objects for insert
   with check (bucket_id = 'employee-photos');
+
+-- 3. Create Office Locations Table (Headquarters & Branches)
+create table if not exists public.office_locations (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+alter table public.office_locations enable row level security;
+
+drop policy if exists "Allow public read access to office locations" on public.office_locations;
+create policy "Allow public read access to office locations"
+  on public.office_locations for select
+  using (true);
+
+drop policy if exists "Allow public insert access to office locations" on public.office_locations;
+create policy "Allow public insert access to office locations"
+  on public.office_locations for insert
+  with check (true);
+
+drop policy if exists "Allow public update access to office locations" on public.office_locations;
+create policy "Allow public update access to office locations"
+  on public.office_locations for update
+  using (true);
+
+drop policy if exists "Allow public delete access to office locations" on public.office_locations;
+create policy "Allow public delete access to office locations"
+  on public.office_locations for delete
+  using (true);

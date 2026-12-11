@@ -56,6 +56,79 @@ document.addEventListener('DOMContentLoaded', () => {
   let selectedCompanyLogoFile = null;
   let allProfiles = [];
   let currentQrData = { id: '', url: '' };
+  let lastGeneratedId = '';
+
+  // Domain Persistence & Sync (Employee + Office)
+  const customDomainInput = document.getElementById('customDomainInput');
+  const officeDomainInput = document.getElementById('officeDomainInput');
+  const storageHealthBanner = document.getElementById('storageHealthBanner');
+
+  const savedDomain = localStorage.getItem('customPublicDomain') || '';
+  if (customDomainInput) customDomainInput.value = savedDomain;
+  if (officeDomainInput) officeDomainInput.value = savedDomain;
+
+  function syncDomainInputs(value) {
+    localStorage.setItem('customPublicDomain', value);
+    if (customDomainInput && customDomainInput.value !== value) customDomainInput.value = value;
+    if (officeDomainInput && officeDomainInput.value !== value) officeDomainInput.value = value;
+    if (lastGeneratedId && generatedUrlInput) {
+      generatedUrlInput.value = getFullProfileUrl(lastGeneratedId);
+    }
+    renderHistory();
+    renderOfficeQr();
+  }
+
+  if (customDomainInput) {
+    customDomainInput.addEventListener('input', (e) => syncDomainInputs(e.target.value));
+  }
+  if (officeDomainInput) {
+    officeDomainInput.addEventListener('input', (e) => syncDomainInputs(e.target.value));
+  }
+
+  // Workspace Tab Switching
+  const tabBtnEmployees = document.getElementById('tabBtnEmployees');
+  const tabBtnOffices = document.getElementById('tabBtnOffices');
+  const employeesWorkspace = document.getElementById('employeesWorkspace');
+  const officesWorkspace = document.getElementById('officesWorkspace');
+
+  function switchTab(tabName) {
+    const isOffices = tabName === 'offices';
+    if (tabBtnEmployees) tabBtnEmployees.classList.toggle('active', !isOffices);
+    if (tabBtnOffices) tabBtnOffices.classList.toggle('active', isOffices);
+    if (employeesWorkspace) employeesWorkspace.classList.toggle('active', !isOffices);
+    if (officesWorkspace) officesWorkspace.classList.toggle('active', isOffices);
+    if (isOffices) renderOfficeQr();
+  }
+
+  if (tabBtnEmployees) tabBtnEmployees.addEventListener('click', () => switchTab('employees'));
+  if (tabBtnOffices) tabBtnOffices.addEventListener('click', () => switchTab('offices'));
+  if (window.location.hash === '#offices' || new URLSearchParams(window.location.search).get('tab') === 'offices') {
+    switchTab('offices');
+  }
+
+  async function checkStorageHealth() {
+    if (!storageHealthBanner) return;
+    try {
+      const res = await fetch('/api/network-info');
+      const info = await res.json();
+      const warnings = [];
+
+      if (!info.supabaseActive && info.isVercel) {
+        warnings.push('Supabase env vars (SUPABASE_URL, SUPABASE_KEY) are not set on Vercel — generated links will expire on cold starts.');
+      } else if (info.supabaseActive && info.supabaseError) {
+        warnings.push(`Supabase connection issue (${info.supabaseError}). Check if your Supabase project is paused or if supabase_schema.sql has been run.`);
+      } else if (info.supabaseActive && !info.officesTableOk) {
+        warnings.push('Office Locations table (office_locations) is missing in Supabase — run the updated supabase_schema.sql in Supabase SQL Editor.');
+      }
+
+      if (warnings.length > 0) {
+        storageHealthBanner.innerHTML = `<strong>Storage Notice:</strong> ${escapeHtml(warnings.join(' '))}`;
+        storageHealthBanner.style.display = 'block';
+      } else {
+        storageHealthBanner.style.display = 'none';
+      }
+    } catch (e) { }
+  }
 
   // Drag and Drop Handling - Employee Photo
   ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
@@ -101,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       previewImg.src = e.target.result;
       previewName.textContent = file.name;
       previewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-      
+
       dropArea.style.display = 'none';
       previewContainer.classList.add('active');
     };
@@ -154,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         companyPreviewImg.src = e.target.result;
         companyPreviewName.textContent = file.name;
         companyPreviewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-        
+
         companyDropArea.style.display = 'none';
         companyPreviewContainer.classList.add('active');
       };
@@ -222,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(data.error || 'Failed to generate profile link.');
         }
 
+        lastGeneratedId = data.id;
         const fullUrl = getFullProfileUrl(data.id);
         generatedUrlInput.value = fullUrl;
         btnOpenLink.href = `/e/${data.id}`;
@@ -229,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resultCard.classList.add('active');
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
-        showToast('Profile created successfully!');
+        showToast(data.warning ? `Created locally: ${data.warning}` : 'Profile created successfully!');
         loadHistory(); // Refresh history list immediately
 
       } catch (err) {
@@ -490,7 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(data.error || 'Failed to update profile.');
         }
 
-        showToast(`Profile ${id} updated live successfully!`);
+        showToast(data.warning ? `Updated locally: ${data.warning}` : `Profile ${id} updated live successfully!`);
         editModal.classList.remove('active');
         loadHistory();
 
@@ -562,6 +636,374 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
+  // =========================================================================
+  // Office Locations Manager & Calendar QR Code
+  // =========================================================================
+  const officePageUrlInput = document.getElementById('officePageUrlInput');
+  const officeQrCanvas = document.getElementById('officeQrCanvas');
+  const btnDownloadOfficeQr = document.getElementById('btnDownloadOfficeQr');
+  const btnDownloadOfficeCard = document.getElementById('btnDownloadOfficeCard');
+  const btnCopyOfficeUrl = document.getElementById('btnCopyOfficeUrl');
+  const officeEditorForm = document.getElementById('officeEditorForm');
+  const officeCompanyNameInput = document.getElementById('officeCompanyNameInput');
+  const officeSubtitleInput = document.getElementById('officeSubtitleInput');
+  const hqNameInput = document.getElementById('hqNameInput');
+  const hqPhoneInput = document.getElementById('hqPhoneInput');
+  const hqEmailInput = document.getElementById('hqEmailInput');
+  const hqHoursInput = document.getElementById('hqHoursInput');
+  const hqAddressInput = document.getElementById('hqAddressInput');
+  const hqMapUrlInput = document.getElementById('hqMapUrlInput');
+  const branchesEditorList = document.getElementById('branchesEditorList');
+  const btnAddBranch = document.getElementById('btnAddBranch');
+  const btnAddBranchSecondary = document.getElementById('btnAddBranchSecondary');
+  const btnSaveOffices = document.getElementById('btnSaveOffices');
+
+  let officeState = {
+    companyName: 'ISDD',
+    subtitle: 'Headquarters & Branch Offices',
+    companyLogoUrl: '/assets/isdd-logo-light.png',
+    headquarters: { name: 'Corporate Headquarters', address: '', phone: '', email: '', hours: '', mapUrl: '' },
+    branches: []
+  };
+
+  function getOfficePageUrl() {
+    const customDomain = (officeDomainInput?.value || customDomainInput?.value || '').trim();
+    if (customDomain) {
+      let cleanDomain = customDomain.replace(/\/+$/, '');
+      if (!cleanDomain.startsWith('http://') && !cleanDomain.startsWith('https://')) {
+        cleanDomain = 'https://' + cleanDomain;
+      }
+      return `${cleanDomain}/office`;
+    }
+    return `${window.location.protocol}//${window.location.host}/office`;
+  }
+
+  function renderQrToCanvas(canvas, url, size) {
+    return new Promise((resolve) => {
+      if (!canvas) return resolve();
+      if (window.QRCode && window.QRCode.toCanvas) {
+        window.QRCode.toCanvas(canvas, url, {
+          width: size,
+          margin: 2,
+          errorCorrectionLevel: 'H',
+          color: { dark: '#0f172a', light: '#ffffff' }
+        }, () => resolve());
+      } else {
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}`;
+        img.onload = () => {
+          canvas.width = size;
+          canvas.height = size;
+          ctx.drawImage(img, 0, 0, size, size);
+          resolve();
+        };
+        img.onerror = () => resolve();
+      }
+    });
+  }
+
+  function renderOfficeQr() {
+    const url = getOfficePageUrl();
+    if (officePageUrlInput) officePageUrlInput.value = url;
+    if (officeQrCanvas) renderQrToCanvas(officeQrCanvas, url, 220);
+  }
+
+  async function loadOffices() {
+    if (!officeEditorForm) return;
+    try {
+      const res = await fetch('/api/offices');
+      const data = await res.json();
+      if (data.offices) {
+        officeState = data.offices;
+        populateOfficeForm();
+      }
+    } catch (err) {
+      console.error('Failed to load office locations:', err);
+    }
+    renderOfficeQr();
+  }
+
+  function populateOfficeForm() {
+    if (officeCompanyNameInput) officeCompanyNameInput.value = officeState.companyName || 'ISDD';
+    if (officeSubtitleInput) officeSubtitleInput.value = officeState.subtitle || 'Headquarters & Branch Offices';
+    const hq = officeState.headquarters || {};
+    if (hqNameInput) hqNameInput.value = hq.name || 'Corporate Headquarters';
+    if (hqPhoneInput) hqPhoneInput.value = hq.phone || '';
+    if (hqEmailInput) hqEmailInput.value = hq.email || '';
+    if (hqHoursInput) hqHoursInput.value = hq.hours || '';
+    if (hqAddressInput) hqAddressInput.value = hq.address || '';
+    if (hqMapUrlInput) hqMapUrlInput.value = hq.mapUrl || '';
+    renderBranchesEditor();
+  }
+
+  function syncBranchesFromInputs() {
+    if (!branchesEditorList) return;
+    const cards = branchesEditorList.querySelectorAll('.branch-editor-card');
+    officeState.branches = Array.from(cards).map((card, idx) => ({
+      id: card.dataset.branchId || `BR-${idx + 1}`,
+      name: card.querySelector('.branch-name-input')?.value || '',
+      phone: card.querySelector('.branch-phone-input')?.value || '',
+      email: card.querySelector('.branch-email-input')?.value || '',
+      hours: card.querySelector('.branch-hours-input')?.value || '',
+      address: card.querySelector('.branch-address-input')?.value || '',
+      mapUrl: card.querySelector('.branch-map-input')?.value || ''
+    }));
+  }
+
+  function renderBranchesEditor() {
+    if (!branchesEditorList) return;
+    const branches = Array.isArray(officeState.branches) ? officeState.branches : [];
+
+    if (branches.length === 0) {
+      branchesEditorList.innerHTML = `
+        <div class="empty-history-state" style="padding: 1.5rem 1rem;">
+          <p>No branch offices added yet. Click <strong>+ Add Branch</strong> to add a branch address.</p>
+        </div>
+      `;
+      return;
+    }
+
+    branchesEditorList.innerHTML = branches.map((b, idx) => `
+      <div class="office-editor-block branch-editor-card" data-branch-id="${escapeHtml(b.id || `BR-${idx + 1}`)}">
+        <div class="office-editor-block-header">
+          <span class="office-branch-number">Branch ${String(idx + 1).padStart(2, '0')}</span>
+          <div class="branch-card-controls">
+            ${idx > 0 ? `<button type="button" class="btn-icon-action btn-branch-up" data-index="${idx}" title="Move Up">↑</button>` : ''}
+            ${idx < branches.length - 1 ? `<button type="button" class="btn-icon-action btn-branch-down" data-index="${idx}" title="Move Down">↓</button>` : ''}
+            <button type="button" class="btn-icon-action btn-icon-delete btn-branch-remove" data-index="${idx}" title="Remove Branch">Remove</button>
+          </div>
+        </div>
+        <div class="office-form-grid">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Branch Name <span class="req">*</span></label>
+            <input type="text" class="office-input branch-name-input" value="${escapeHtml(b.name || '')}" placeholder="e.g. Chennai Branch" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Phone <span class="form-hint">(Optional)</span></label>
+            <input type="text" class="office-input branch-phone-input" value="${escapeHtml(b.phone || '')}" placeholder="+91 98765 43210">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Email <span class="form-hint">(Optional)</span></label>
+            <input type="email" class="office-input branch-email-input" value="${escapeHtml(b.email || '')}" placeholder="branch@company.com">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label">Working Hours <span class="form-hint">(Optional)</span></label>
+            <input type="text" class="office-input branch-hours-input" value="${escapeHtml(b.hours || '')}" placeholder="Mon - Sat, 9:30 AM - 6:30 PM">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 1rem; margin-bottom: 1rem;">
+          <label class="form-label">Branch Full Address <span class="req">*</span></label>
+          <textarea class="content-textarea branch-address-input" style="min-height: 90px;" placeholder="Door No / Street&#10;Area / City - PIN" required>${escapeHtml(b.address || '')}</textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Google Maps Link <span class="form-hint">(Optional)</span></label>
+          <input type="url" class="office-input branch-map-input" value="${escapeHtml(b.mapUrl || '')}" placeholder="https://maps.google.com/...">
+        </div>
+      </div>
+    `).join('');
+
+    branchesEditorList.querySelectorAll('.btn-branch-up').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncBranchesFromInputs();
+        const i = Number(btn.dataset.index);
+        if (i > 0) {
+          const temp = officeState.branches[i - 1];
+          officeState.branches[i - 1] = officeState.branches[i];
+          officeState.branches[i] = temp;
+          renderBranchesEditor();
+        }
+      });
+    });
+
+    branchesEditorList.querySelectorAll('.btn-branch-down').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncBranchesFromInputs();
+        const i = Number(btn.dataset.index);
+        if (i < officeState.branches.length - 1) {
+          const temp = officeState.branches[i + 1];
+          officeState.branches[i + 1] = officeState.branches[i];
+          officeState.branches[i] = temp;
+          renderBranchesEditor();
+        }
+      });
+    });
+
+    branchesEditorList.querySelectorAll('.btn-branch-remove').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncBranchesFromInputs();
+        const i = Number(btn.dataset.index);
+        officeState.branches.splice(i, 1);
+        renderBranchesEditor();
+      });
+    });
+  }
+
+  function addNewBranch() {
+    syncBranchesFromInputs();
+    const nextNum = (officeState.branches?.length || 0) + 1;
+    officeState.branches.push({
+      id: `BR-${Date.now().toString(36).toUpperCase()}`,
+      name: `Branch Office ${nextNum}`,
+      address: '',
+      phone: '',
+      email: '',
+      hours: '',
+      mapUrl: ''
+    });
+    renderBranchesEditor();
+    const cards = branchesEditorList.querySelectorAll('.branch-editor-card');
+    if (cards.length > 0) {
+      cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  if (btnAddBranch) btnAddBranch.addEventListener('click', addNewBranch);
+  if (btnAddBranchSecondary) btnAddBranchSecondary.addEventListener('click', addNewBranch);
+
+  if (officeEditorForm) {
+    officeEditorForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      syncBranchesFromInputs();
+
+      const payload = {
+        companyName: officeCompanyNameInput?.value.trim() || 'ISDD',
+        subtitle: officeSubtitleInput?.value.trim() || 'Headquarters & Branch Offices',
+        companyLogoUrl: officeState.companyLogoUrl || '/assets/isdd-logo-light.png',
+        headquarters: {
+          id: 'HQ',
+          name: hqNameInput?.value.trim() || 'Corporate Headquarters',
+          phone: hqPhoneInput?.value.trim() || '',
+          email: hqEmailInput?.value.trim() || '',
+          hours: hqHoursInput?.value.trim() || '',
+          address: hqAddressInput?.value || '',
+          mapUrl: hqMapUrlInput?.value.trim() || ''
+        },
+        branches: officeState.branches
+      };
+
+      if (!payload.headquarters.address.trim()) {
+        showToast('Please enter the Headquarters address.');
+        return;
+      }
+
+      btnSaveOffices.disabled = true;
+      btnSaveOffices.textContent = 'Saving Office Locations...';
+
+      try {
+        const res = await fetch('/api/offices', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to save office locations.');
+        }
+
+        officeState = data.offices;
+        populateOfficeForm();
+        renderOfficeQr();
+        checkStorageHealth();
+
+        showToast(data.warning ? `Saved locally: ${data.warning}` : 'Office locations saved live!');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Failed to save office locations.');
+      } finally {
+        btnSaveOffices.disabled = false;
+        btnSaveOffices.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          Save Office Locations Live
+        `;
+      }
+    });
+  }
+
+  if (btnCopyOfficeUrl) {
+    btnCopyOfficeUrl.addEventListener('click', () => copyToClipboard(getOfficePageUrl()));
+  }
+
+  if (btnDownloadOfficeQr) {
+    btnDownloadOfficeQr.addEventListener('click', async () => {
+      const url = getOfficePageUrl();
+      const hiResCanvas = document.createElement('canvas');
+      await renderQrToCanvas(hiResCanvas, url, 1024);
+      const link = document.createElement('a');
+      link.download = 'Office-Locations-QR.png';
+      link.href = hiResCanvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded high-res Office-Locations-QR.png!');
+    });
+  }
+
+  if (btnDownloadOfficeCard) {
+    btnDownloadOfficeCard.addEventListener('click', async () => {
+      const url = getOfficePageUrl();
+      const company = (officeCompanyNameInput?.value || officeState.companyName || 'ISDD').trim();
+
+      const qrTemp = document.createElement('canvas');
+      await renderQrToCanvas(qrTemp, url, 720);
+
+      const card = document.createElement('canvas');
+      card.width = 960;
+      card.height = 1180;
+      const ctx = card.getContext('2d');
+
+      // White print-ready background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, card.width, card.height);
+
+      // Subtle outer border
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(24, 24, card.width - 48, card.height - 48);
+
+      // Top corporate accent bar
+      ctx.fillStyle = '#4f46e5';
+      ctx.fillRect(24, 24, card.width - 48, 22);
+
+      // Company header text
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(company, card.width / 2, 130);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText('Headquarters & Branch Offices', card.width / 2, 185);
+
+      // QR code centered
+      ctx.drawImage(qrTemp, (card.width - 720) / 2, 240, 720, 720);
+
+      // Scan callout
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('SCAN FOR OFFICE LOCATIONS', card.width / 2, 1030);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '24px monospace';
+      ctx.fillText(url.length > 52 ? url.slice(0, 49) + '...' : url, card.width / 2, 1085);
+
+      const link = document.createElement('a');
+      link.download = 'Calendar-Office-QR-Card.png';
+      link.href = card.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Downloaded Calendar-Office-QR-Card.png!');
+    });
+  }
+
   // Initial load
+  checkStorageHealth();
   loadHistory();
+  loadOffices();
 });

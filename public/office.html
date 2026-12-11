@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Office Locations - Headquarters &amp; Branches</title>
+  <meta name="description" content="View Headquarters and Branch office addresses and directions.">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏢</text></svg>">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Office Card Container -->
+    <main id="officeContainer" class="glass-card office-public-card" style="padding:0; overflow:hidden;">
+
+      <!-- Loading State -->
+      <div id="officeLoader" class="state-loader">
+        <div class="spinner"></div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Loading office locations...</p>
+      </div>
+
+      <!-- Content State -->
+      <div id="officeContent" style="display: none;">
+        <!-- Corporate Logo Header Banner -->
+        <div class="office-header-banner">
+          <div class="office-logo-badge">
+            <img id="officeCompanyLogo" class="company-logo-img" src="/assets/isdd-logo-light.png" alt="Company Logo">
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="office-public-body">
+          <div class="office-title-block">
+            <div class="profile-verified-tag" style="margin-bottom: 0.75rem;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+              </svg>
+              Official Office Directory
+            </div>
+            <h1 id="officeCompanyTitle" class="office-company-title">ISDD</h1>
+            <p id="officeSubtitle" class="office-subtitle">Headquarters &amp; Branch Offices</p>
+          </div>
+
+          <!-- Headquarters Section -->
+          <section class="office-section-block">
+            <div class="office-section-heading">
+              <span class="office-kind-pill office-kind-hq">Headquarters</span>
+            </div>
+            <div id="hqCardContainer"></div>
+          </section>
+
+          <!-- Branches Section -->
+          <section id="branchesSectionBlock" class="office-section-block">
+            <div class="office-section-heading">
+              <span class="office-kind-pill office-kind-branch">Branch Offices</span>
+              <span id="branchCountLabel" class="office-branch-count">0 Branches</span>
+            </div>
+            <div id="branchesListContainer" class="office-branches-grid"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="officeErrorState" class="state-loader" style="display: none;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <h3 style="font-size: 1.1rem; color: #f87171;">Unable to Load Offices</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">
+          Please try refreshing the page.
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="officeToast" class="toast">Address copied to clipboard!</div>
+
+  <script src="/js/office.js"></script>
+</body>
+</html>

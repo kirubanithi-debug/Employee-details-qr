@@ -32,8 +32,80 @@ const BASE_DIR = IS_VERCEL ? os.tmpdir() : __dirname;
 const DATA_DIR = path.join(BASE_DIR, 'data');
 const UPLOADS_DIR = path.join(BASE_DIR, 'uploads');
 const PROFILES_FILE = path.join(DATA_DIR, 'profiles.json');
+const OFFICES_FILE = path.join(DATA_DIR, 'offices.json');
+
+const DEFAULT_OFFICE_DATA = {
+  companyName: 'ISDD',
+  subtitle: 'Headquarters & Branch Offices',
+  companyLogoUrl: '/assets/isdd-logo-light.png',
+  headquarters: {
+    name: 'Corporate Headquarters',
+    address: 'Update your Headquarters address in the Office Locations manager.',
+    phone: '',
+    email: '',
+    hours: '',
+    mapUrl: ''
+  },
+  branches: [
+    {
+      id: 'BR-1',
+      name: 'Branch Office 1',
+      address: 'Update your Branch Office address in the Office Locations manager.',
+      phone: '',
+      email: '',
+      hours: '',
+      mapUrl: ''
+    }
+  ],
+  updatedAt: null
+};
 
 let memoryProfiles = {};
+let memoryOffices = null;
+
+function writeLocalProfiles() {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
+  } catch (e) { }
+}
+
+function writeLocalOffices(officeData) {
+  memoryOffices = officeData;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(OFFICES_FILE, JSON.stringify(officeData, null, 2), 'utf8');
+  } catch (e) { }
+}
+
+function normalizeLocationItem(item, fallbackName, fallbackId) {
+  const safe = item && typeof item === 'object' ? item : {};
+  return {
+    id: String(safe.id || fallbackId || '').trim() || fallbackId,
+    name: String(safe.name || fallbackName || '').trim(),
+    address: String(safe.address || '').replace(/\r\n/g, '\n').trim(),
+    phone: String(safe.phone || '').trim(),
+    email: String(safe.email || '').trim(),
+    hours: String(safe.hours || '').trim(),
+    mapUrl: String(safe.mapUrl || '').trim()
+  };
+}
+
+function normalizeOfficePayload(payload) {
+  const safe = payload && typeof payload === 'object' ? payload : {};
+  const branchesRaw = Array.isArray(safe.branches) ? safe.branches : [];
+  const hq = normalizeLocationItem(safe.headquarters, 'Corporate Headquarters', 'HQ');
+  if (!hq.name) hq.name = 'Corporate Headquarters';
+
+  return {
+    companyName: String(safe.companyName || 'ISDD').trim() || 'ISDD',
+    subtitle: String(safe.subtitle || 'Headquarters & Branch Offices').trim() || 'Headquarters & Branch Offices',
+    companyLogoUrl: String(safe.companyLogoUrl || '/assets/isdd-logo-light.png').trim() || '/assets/isdd-logo-light.png',
+    headquarters: hq,
+    branches: branchesRaw.map((branch, idx) => normalizeLocationItem(branch, `Branch Office ${idx + 1}`, `BR-${idx + 1}`)),
+    updatedAt: safe.updatedAt || new Date().toISOString()
+  };
+}
 
 function initStorage() {
   try {
@@ -45,7 +117,11 @@ function initStorage() {
       const raw = fs.readFileSync(PROFILES_FILE, 'utf8');
       memoryProfiles = JSON.parse(raw) || {};
     }
-  } catch (e) {}
+    if (fs.existsSync(OFFICES_FILE)) {
+      const rawOffices = fs.readFileSync(OFFICES_FILE, 'utf8');
+      memoryOffices = normalizeOfficePayload(JSON.parse(rawOffices));
+    }
+  } catch (e) { }
 }
 initStorage();
 
@@ -57,7 +133,7 @@ function getLocalNetworkIp() {
         if (net.family === 'IPv4' && !net.internal) return net.address;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return 'localhost';
 }
 
@@ -96,16 +172,40 @@ if (fs.existsSync(UPLOADS_DIR)) {
   app.use('/uploads', express.static(UPLOADS_DIR));
 }
 
-// API Endpoint: Network Info
-app.get('/api/network-info', (req, res) => {
+// API Endpoint: Network Info & Storage Health
+app.get('/api/network-info', async (req, res) => {
   const hostIp = getLocalNetworkIp();
   const hostHeader = req.get('host') || `${hostIp}:${PORT}`;
-  const protocol = req.protocol || 'http';
+  const protocol = req.headers['x-forwarded-proto'] || (IS_VERCEL ? 'https' : req.protocol || 'http');
+
+  let profilesTableOk = false;
+  let officesTableOk = false;
+  let supabaseError = null;
+
+  if (supabase) {
+    try {
+      const { error: pErr } = await supabase.from('employee_profiles').select('id').limit(1);
+      if (pErr) supabaseError = pErr.message;
+      else profilesTableOk = true;
+    } catch (e) {
+      supabaseError = e.message;
+    }
+
+    try {
+      const { error: oErr } = await supabase.from('office_locations').select('id').limit(1);
+      if (!oErr) officesTableOk = true;
+    } catch (e) { }
+  }
+
   res.json({
     hostIp,
     port: PORT,
     baseUrl: `${protocol}://${hostHeader}`,
-    supabaseActive: !!supabase
+    isVercel: IS_VERCEL,
+    supabaseActive: !!supabase,
+    profilesTableOk,
+    officesTableOk,
+    supabaseError
   });
 });
 
@@ -130,7 +230,7 @@ app.post('/api/profiles', upload, async (req, res) => {
         try {
           const ext = path.extname(photoFile.originalname) || '.jpg';
           const fileName = `photo-${id}-${Date.now()}${ext}`;
-          
+
           const { error: uploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, photoFile.buffer, {
@@ -165,7 +265,7 @@ app.post('/api/profiles', upload, async (req, res) => {
         try {
           const ext = path.extname(companyLogoFile.originalname) || '.png';
           const fileName = `logo-${id}-${Date.now()}${ext}`;
-          
+
           const { error: logoUploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, companyLogoFile.buffer, {
@@ -203,6 +303,7 @@ app.post('/api/profiles', upload, async (req, res) => {
     };
 
     // 3. Save Profile
+    let storageWarning = null;
     if (supabase) {
       const { error: dbError } = await supabase
         .from('employee_profiles')
@@ -216,14 +317,16 @@ app.post('/api/profiles', upload, async (req, res) => {
 
       if (dbError) {
         console.error('Supabase DB Insert Error:', dbError.message);
-        // Fallback save in memory
+        storageWarning = `Supabase save failed (${dbError.message}). Saved locally only.`;
         memoryProfiles[id] = newProfile;
+        writeLocalProfiles();
       }
     } else {
       memoryProfiles[id] = newProfile;
-      try {
-        fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
-      } catch (e) {}
+      writeLocalProfiles();
+      if (IS_VERCEL) {
+        storageWarning = 'Supabase is not configured on Vercel; temporary storage may expire.';
+      }
     }
 
     const hostHeader = req.get('host') || `${getLocalNetworkIp()}:${PORT}`;
@@ -234,7 +337,8 @@ app.post('/api/profiles', upload, async (req, res) => {
       success: true,
       id,
       shareableUrl,
-      profile: newProfile
+      profile: newProfile,
+      warning: storageWarning
     });
   } catch (error) {
     console.error('Error creating profile:', error);
@@ -278,7 +382,7 @@ app.get('/api/profiles/:id', async (req, res) => {
         const profiles = JSON.parse(raw);
         profile = profiles[id];
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   if (!profile) {
@@ -324,7 +428,7 @@ app.get('/api/profiles', async (req, res) => {
       const raw = fs.readFileSync(PROFILES_FILE, 'utf8');
       memoryProfiles = JSON.parse(raw) || {};
     }
-  } catch (e) {}
+  } catch (e) { }
 
   list = Object.values(memoryProfiles).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   res.json({ profiles: list });
@@ -370,7 +474,7 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
         try {
           const ext = path.extname(photoFile.originalname) || '.jpg';
           const fileName = `photo-${id}-${Date.now()}${ext}`;
-          
+
           const { error: uploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, photoFile.buffer, {
@@ -403,7 +507,7 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
         try {
           const ext = path.extname(companyLogoFile.originalname) || '.png';
           const fileName = `logo-${id}-${Date.now()}${ext}`;
-          
+
           const { error: logoUploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, companyLogoFile.buffer, {
@@ -440,6 +544,7 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
     };
 
     // Save update in DB / memory
+    let storageWarning = null;
     if (supabase) {
       const { error: dbError } = await supabase
         .from('employee_profiles')
@@ -452,19 +557,20 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
 
       if (dbError) {
         console.error('Supabase DB Update Error:', dbError.message);
+        storageWarning = `Supabase update failed (${dbError.message}). Saved locally only.`;
         memoryProfiles[id] = updatedProfile;
+        writeLocalProfiles();
       }
     } else {
       memoryProfiles[id] = updatedProfile;
-      try {
-        fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
-      } catch (e) {}
+      writeLocalProfiles();
     }
 
     res.json({
       success: true,
       message: 'Profile updated live successfully!',
-      profile: updatedProfile
+      profile: updatedProfile,
+      warning: storageWarning
     });
 
   } catch (err) {
@@ -487,13 +593,105 @@ app.delete('/api/profiles/:id', async (req, res) => {
       if (fs.existsSync(PROFILES_FILE)) {
         fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
       }
-    } catch (e) {}
+    } catch (e) { }
 
     res.json({ success: true, message: `Profile ${id} deleted successfully.` });
   } catch (err) {
     console.error('Error deleting profile:', err);
     res.status(500).json({ error: 'Failed to delete profile: ' + err.message });
   }
+});
+
+// API Endpoint: Fetch Office Locations (Headquarters & Branches)
+app.get('/api/offices', async (req, res) => {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('office_locations')
+        .select('*')
+        .eq('id', 'MAIN')
+        .single();
+
+      if (data && !error && data.data) {
+        return res.json({
+          offices: normalizeOfficePayload({
+            ...data.data,
+            updatedAt: data.updated_at || data.data.updatedAt
+          }),
+          source: 'supabase'
+        });
+      }
+    } catch (e) {
+      console.warn('Supabase offices fetch exception:', e.message);
+    }
+  }
+
+  let localData = memoryOffices;
+  if (!localData) {
+    try {
+      if (fs.existsSync(OFFICES_FILE)) {
+        const raw = fs.readFileSync(OFFICES_FILE, 'utf8');
+        localData = normalizeOfficePayload(JSON.parse(raw));
+        memoryOffices = localData;
+      }
+    } catch (e) { }
+  }
+
+  res.json({
+    offices: localData || { ...DEFAULT_OFFICE_DATA },
+    source: localData ? 'local' : 'default'
+  });
+});
+
+// API Endpoint: Save / Update Office Locations Live (without changing QR URL)
+app.put('/api/offices', async (req, res) => {
+  try {
+    const normalized = normalizeOfficePayload(req.body);
+    if (!normalized.headquarters.address) {
+      return res.status(400).json({ error: 'Headquarters address is required.' });
+    }
+
+    normalized.updatedAt = new Date().toISOString();
+
+    let storageWarning = null;
+    if (supabase) {
+      const { error: dbError } = await supabase
+        .from('office_locations')
+        .upsert([{
+          id: 'MAIN',
+          data: normalized,
+          updated_at: normalized.updatedAt
+        }], { onConflict: 'id' });
+
+      if (dbError) {
+        console.error('Supabase Office Save Error:', dbError.message);
+        storageWarning = `Supabase save failed (${dbError.message}). Run the updated supabase_schema.sql in Supabase SQL Editor. Saved locally for now.`;
+        writeLocalOffices(normalized);
+      } else {
+        writeLocalOffices(normalized);
+      }
+    } else {
+      writeLocalOffices(normalized);
+      if (IS_VERCEL) {
+        storageWarning = 'Supabase is not configured on Vercel; office edits may reset on cold start.';
+      }
+    }
+
+    res.json({
+      success: true,
+      message: 'Office locations updated live!',
+      offices: normalized,
+      warning: storageWarning
+    });
+  } catch (err) {
+    console.error('Error saving office locations:', err);
+    res.status(500).json({ error: 'Failed to save office locations: ' + err.message });
+  }
+});
+
+// Route for Office Locations Page (Calendar QR destination)
+app.get(['/office', '/offices'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'office.html'));
 });
 
 // Route for Profile View page
