@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         storageHealthBanner.style.display = 'none';
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   // Drag and Drop Handling - Employee Photo
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
       previewImg.src = e.target.result;
       previewName.textContent = file.name;
       previewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-
+      
       dropArea.style.display = 'none';
       previewContainer.classList.add('active');
     };
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         companyPreviewImg.src = e.target.result;
         companyPreviewName.textContent = file.name;
         companyPreviewSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
-
+        
         companyDropArea.style.display = 'none';
         companyPreviewContainer.classList.add('active');
       };
