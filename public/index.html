@@ -1,56 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Employee Profile Link Generator</title>
   <meta name="description" content="Generate a unique shareable link for employee profiles effortlessly.">
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📇</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📇</text></svg>">
 </head>
-
 <body>
 
   <div class="app-container">
-
+    
     <!-- Header -->
     <header class="app-header">
       <div class="brand-badge">
-        <svg width="18" height="18" style="width:18px; height:18px;" viewBox="0 0 24 24">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-        </svg>
+        <svg width="18" height="18" style="width:18px; height:18px;" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         Unique Profile &amp; Office QR Generator
       </div>
       <h1 class="app-title">Employee &amp; Office QR Portal</h1>
-      <p class="app-subtitle">Generate live shareable links and QR codes for employee profiles and company office
-        locations.</p>
+      <p class="app-subtitle">Generate live shareable links and QR codes for employee profiles and company office locations.</p>
 
       <!-- Workspace Navigation Tabs -->
       <nav class="app-tabs" aria-label="Workspace Sections">
         <button type="button" id="tabBtnEmployees" class="app-tab-btn active" data-tab="employees">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           Employee Profiles
         </button>
         <button type="button" id="tabBtnOffices" class="app-tab-btn" data-tab="offices">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 21h18" />
-            <path d="M5 21V7l8-4v18" />
-            <path d="M19 21V11l-6-4" />
-          </svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
           Office Locations (Calendar QR)
         </button>
         <a href="/office" target="_blank" class="app-tab-link" title="Open Live Office Page">
           View /office
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" y1="14" x2="21" y2="3" />
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         </a>
       </nav>
 
@@ -61,209 +44,205 @@
     <!-- TAB 1: Employee Profiles Workspace -->
     <div id="employeesWorkspace" class="workspace-panel active">
 
-      <!-- Main Generator Form Card -->
-      <main class="glass-card">
-        <form id="profileForm">
+    <!-- Main Generator Form Card -->
+    <main class="glass-card">
+      <form id="profileForm">
+        
+        <!-- Step 1: Photo Upload -->
+        <div class="form-group">
+          <label class="form-label">
+            Employee Photo
+            <span class="form-hint">(Optional, PNG/JPG up to 10MB)</span>
+          </label>
 
-          <!-- Step 1: Photo Upload -->
-          <div class="form-group">
-            <label class="form-label">
-              Employee Photo
-              <span class="form-hint">(Optional, PNG/JPG up to 10MB)</span>
-            </label>
-
-            <!-- Drop Area -->
-            <div class="photo-upload-area" id="dropArea">
-              <input type="file" id="photoInput" class="photo-upload-input" accept="image/*">
-              <div class="upload-icon-wrapper">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="17 8 12 3 7 8"></polyline>
-                  <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-              </div>
-              <div class="upload-text">
-                <strong>Click to upload</strong> or drag and drop employee photo
-              </div>
+          <!-- Drop Area -->
+          <div class="photo-upload-area" id="dropArea">
+            <input type="file" id="photoInput" class="photo-upload-input" accept="image/*">
+            <div class="upload-icon-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
             </div>
-
-            <!-- Selected Preview -->
-            <div class="photo-preview-container" id="previewContainer">
-              <img id="previewImg" class="preview-img" src="" alt="Employee Photo Preview">
-              <div class="preview-info">
-                <span id="previewName" class="preview-name">photo.jpg</span>
-                <span id="previewSize" class="preview-size">0 KB</span>
-              </div>
-              <button type="button" id="btnRemovePhoto" class="btn-remove-photo">Remove</button>
+            <div class="upload-text">
+              <strong>Click to upload</strong> or drag and drop employee photo
             </div>
           </div>
 
-          <!-- Step 2: Company Logo Upload -->
-          <div class="form-group">
-            <label class="form-label">
-              Company Logo
-              <span class="form-hint">(Optional, PNG/JPG up to 10MB — Defaults to ISDD Logo)</span>
-            </label>
-
-            <div class="photo-upload-area" id="companyDropArea">
-              <input type="file" id="companyLogoInput" class="photo-upload-input" accept="image/*">
-              <div class="upload-icon-wrapper" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                  <polyline points="21 15 16 10 5 21"></polyline>
-                </svg>
-              </div>
-              <div class="upload-text">
-                <strong style="color: #38bdf8;">Click to upload logo</strong> or leave empty for default ISDD Logo
-              </div>
+          <!-- Selected Preview -->
+          <div class="photo-preview-container" id="previewContainer">
+            <img id="previewImg" class="preview-img" src="" alt="Employee Photo Preview">
+            <div class="preview-info">
+              <span id="previewName" class="preview-name">photo.jpg</span>
+              <span id="previewSize" class="preview-size">0 KB</span>
             </div>
+            <button type="button" id="btnRemovePhoto" class="btn-remove-photo">Remove</button>
+          </div>
+        </div>
 
-            <div class="photo-preview-container" id="companyPreviewContainer">
-              <img id="companyPreviewImg" class="preview-img" src="" alt="Company Logo Preview">
-              <div class="preview-info">
-                <span id="companyPreviewName" class="preview-name">logo.png</span>
-                <span id="companyPreviewSize" class="preview-size">0 KB</span>
-              </div>
-              <button type="button" id="btnRemoveCompanyLogo" class="btn-remove-photo">Remove</button>
+        <!-- Step 2: Company Logo Upload -->
+        <div class="form-group">
+          <label class="form-label">
+            Company Logo
+            <span class="form-hint">(Optional, PNG/JPG up to 10MB — Defaults to ISDD Logo)</span>
+          </label>
+
+          <div class="photo-upload-area" id="companyDropArea">
+            <input type="file" id="companyLogoInput" class="photo-upload-input" accept="image/*">
+            <div class="upload-icon-wrapper" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </div>
+            <div class="upload-text">
+              <strong style="color: #38bdf8;">Click to upload logo</strong> or leave empty for default ISDD Logo
             </div>
           </div>
 
-          <!-- Step 2: Content Field -->
-          <div class="form-group">
-            <label class="form-label" for="contentInput">
-              Employee Information <span class="req">*</span>
-              <span class="form-hint">(Plain text, multiple lines allowed)</span>
-            </label>
-            <textarea id="contentInput" class="content-textarea"
-              placeholder="Employee Name: Arun Kumar&#10;Employee ID: EMP001&#10;Designation: Structural Engineer&#10;Department: Design&#10;Company: ISDD&#10;Phone: XXXXXXXX&#10;Email: XXXXXXXX"
-              required>Employee Name: Arun Kumar
+          <div class="photo-preview-container" id="companyPreviewContainer">
+            <img id="companyPreviewImg" class="preview-img" src="" alt="Company Logo Preview">
+            <div class="preview-info">
+              <span id="companyPreviewName" class="preview-name">logo.png</span>
+              <span id="companyPreviewSize" class="preview-size">0 KB</span>
+            </div>
+            <button type="button" id="btnRemoveCompanyLogo" class="btn-remove-photo">Remove</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Content Field -->
+        <div class="form-group">
+          <label class="form-label" for="contentInput">
+            Employee Information <span class="req">*</span>
+            <span class="form-hint">(Plain text, multiple lines allowed)</span>
+          </label>
+          <textarea 
+            id="contentInput" 
+            class="content-textarea" 
+            placeholder="Employee Name: Arun Kumar&#10;Employee ID: EMP001&#10;Designation: Structural Engineer&#10;Department: Design&#10;Company: ISDD&#10;Phone: XXXXXXXX&#10;Email: XXXXXXXX"
+            required
+          >Employee Name: Arun Kumar
 Employee ID: EMP001
 Designation: Structural Engineer
 Department: Design
 Company: ISDD
 Phone: XXXXXXXX
 Email: XXXXXXXX</textarea>
-          </div>
+        </div>
 
-          <!-- Generate Button -->
-          <button type="submit" id="btnGenerate" class="btn-primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
-            Generate Link
-          </button>
-
-        </form>
-      </main>
-
-      <!-- Link Controls Section (Visible after generation) -->
-      <section id="resultCard" class="glass-card result-card">
-        <div class="result-header">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
+        <!-- Generate Button -->
+        <button type="submit" id="btnGenerate" class="btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
-          Unique Link Generated Successfully!
-        </div>
+          Generate Link
+        </button>
 
-        <div class="url-box-wrapper">
-          <input type="text" id="generatedUrlInput" class="generated-url-input" readonly>
-        </div>
+      </form>
+    </main>
 
-        <div class="link-actions-grid">
-          <button type="button" id="btnCopyLink" class="btn-action btn-copy">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            Copy Link
-          </button>
+    <!-- Link Controls Section (Visible after generation) -->
+    <section id="resultCard" class="glass-card result-card">
+      <div class="result-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Unique Link Generated Successfully!
+      </div>
 
-          <a id="btnOpenLink" href="#" target="_blank" class="btn-action btn-open">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-            Open Link
-          </a>
-        </div>
+      <div class="url-box-wrapper">
+        <input type="text" id="generatedUrlInput" class="generated-url-input" readonly>
+      </div>
 
-        <!-- Optional Advanced Settings: Custom Public Domain -->
-        <div class="form-group" style="margin-top: 1rem;">
-          <label class="form-label" for="customDomainInput">
-            Website Domain / Public URL
-            <span class="form-hint">(Optional, e.g. https://myapp.com)</span>
-          </label>
-          <input type="text" id="customDomainInput" class="generated-url-input"
-            style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); padding: 0.75rem; border-radius: var(--radius-md); width: 100%; color: var(--text-main);"
-            placeholder="Leave blank for local server address">
-        </div>
+      <div class="link-actions-grid">
+        <button type="button" id="btnCopyLink" class="btn-action btn-copy">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy Link
+        </button>
 
-        <p class="qr-note"
-          style="margin-top: 0.5rem; text-align: left; background: rgba(99, 102, 241, 0.1); padding: 0.75rem; border-radius: var(--radius-sm); border-left: 3px solid #818cf8;">
-          ℹ️ <strong>Scanning QR Code on Mobile Devices:</strong><br>
-          Links with <code>localhost</code> only work on your computer. When publishing your website to a host (like
-          Vercel, Netlify, or Render), enter your domain above so generated QR links work on any phone worldwide!
-        </p>
-      </section>
+        <a id="btnOpenLink" href="#" target="_blank" class="btn-action btn-open">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Open Link
+        </a>
+      </div>
 
-      <!-- Profile History & Live Manager Section -->
-      <section id="historySection" class="glass-card history-section">
-        <div class="history-header">
-          <div class="history-title-group">
-            <svg class="history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 8v4l3 3"></path>
-              <circle cx="12" cy="12" r="9"></circle>
-            </svg>
-            <div>
-              <h2 class="history-title">Profile History & Live Manager</h2>
-              <p class="history-subtitle">View, search, edit details live, or download QR codes for all generated
-                employee profiles.</p>
-            </div>
-          </div>
-          <button type="button" id="btnRefreshHistory" class="btn-refresh" title="Refresh Profile History">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-            </svg>
-            Refresh
-          </button>
-        </div>
+      <!-- Optional Advanced Settings: Custom Public Domain -->
+      <div class="form-group" style="margin-top: 1rem;">
+        <label class="form-label" for="customDomainInput">
+          Website Domain / Public URL
+          <span class="form-hint">(Optional, e.g. https://myapp.com)</span>
+        </label>
+        <input 
+          type="text" 
+          id="customDomainInput" 
+          class="generated-url-input" 
+          style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); padding: 0.75rem; border-radius: var(--radius-md); width: 100%; color: var(--text-main);"
+          placeholder="Leave blank for local server address"
+        >
+      </div>
 
-        <!-- Search & Stats Bar -->
-        <div class="history-controls">
-          <div class="search-input-wrapper">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="text" id="historySearchInput" class="history-search-input"
-              placeholder="Search profiles by ID, name, or content...">
-          </div>
-          <div id="historyCountBadge" class="history-count-badge">0 Profiles</div>
-        </div>
+      <p class="qr-note" style="margin-top: 0.5rem; text-align: left; background: rgba(99, 102, 241, 0.1); padding: 0.75rem; border-radius: var(--radius-sm); border-left: 3px solid #818cf8;">
+        ℹ️ <strong>Scanning QR Code on Mobile Devices:</strong><br>
+        Links with <code>localhost</code> only work on your computer. When publishing your website to a host (like Vercel, Netlify, or Render), enter your domain above so generated QR links work on any phone worldwide!
+      </p>
+    </section>
 
-        <!-- History List -->
-        <div id="historyList" class="history-list">
-          <!-- Rendered dynamically via JS -->
-          <div class="empty-history-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-            </svg>
-            <p>No profiles generated yet. Use the form above to create your first employee profile!</p>
+    <!-- Profile History & Live Manager Section -->
+    <section id="historySection" class="glass-card history-section">
+      <div class="history-header">
+        <div class="history-title-group">
+          <svg class="history-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8v4l3 3"></path>
+            <circle cx="12" cy="12" r="9"></circle>
+          </svg>
+          <div>
+            <h2 class="history-title">Profile History & Live Manager</h2>
+            <p class="history-subtitle">View, search, edit details live, or download QR codes for all generated employee profiles.</p>
           </div>
         </div>
-      </section>
+        <button type="button" id="btnRefreshHistory" class="btn-refresh" title="Refresh Profile History">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Search & Stats Bar -->
+      <div class="history-controls">
+        <div class="search-input-wrapper">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="historySearchInput" class="history-search-input" placeholder="Search profiles by ID, name, or content...">
+        </div>
+        <div id="historyCountBadge" class="history-count-badge">0 Profiles</div>
+      </div>
+
+      <!-- History List -->
+      <div id="historyList" class="history-list">
+        <!-- Rendered dynamically via JS -->
+        <div class="empty-history-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <p>No profiles generated yet. Use the form above to create your first employee profile!</p>
+        </div>
+      </div>
+    </section>
 
     </div> <!-- End #employeesWorkspace -->
 
@@ -290,8 +269,7 @@ Email: XXXXXXXX</textarea>
               </svg>
               <div>
                 <h2 class="history-title">Calendar QR Code</h2>
-                <p class="history-subtitle">Print this QR on your calendar. Edit addresses below anytime without
-                  changing the QR code.</p>
+                <p class="history-subtitle">Print this QR on your calendar. Edit addresses below anytime without changing the QR code.</p>
               </div>
             </div>
 
@@ -302,11 +280,14 @@ Email: XXXXXXXX</textarea>
             <div class="form-group" style="margin-bottom: 1rem;">
               <label class="form-label" for="officeDomainInput">
                 Website Domain / Public URL
-                <span class="form-hint">(Recommended before printing on calendar, e.g.
-                  https://yourapp.vercel.app)</span>
+                <span class="form-hint">(Recommended before printing on calendar, e.g. https://yourapp.vercel.app)</span>
               </label>
-              <input type="text" id="officeDomainInput" class="office-input"
-                placeholder="Leave blank to use current website domain">
+              <input
+                type="text"
+                id="officeDomainInput"
+                class="office-input"
+                placeholder="Leave blank to use current website domain"
+              >
             </div>
 
             <div class="office-qr-actions">
@@ -348,8 +329,7 @@ Email: XXXXXXXX</textarea>
               <p class="history-subtitle">Changes saved here update the live <code>/office</code> page immediately.</p>
             </div>
           </div>
-          <button type="button" id="btnAddBranch" class="btn-refresh"
-            style="color: #a5b4fc; border-color: rgba(99,102,241,0.4);">
+          <button type="button" id="btnAddBranch" class="btn-refresh" style="color: #a5b4fc; border-color: rgba(99,102,241,0.4);">
             + Add Branch
           </button>
         </div>
@@ -363,8 +343,7 @@ Email: XXXXXXXX</textarea>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
               <label class="form-label" for="officeSubtitleInput">Page Subtitle</label>
-              <input type="text" id="officeSubtitleInput" class="office-input"
-                placeholder="Headquarters &amp; Branch Offices">
+              <input type="text" id="officeSubtitleInput" class="office-input" placeholder="Headquarters &amp; Branch Offices">
             </div>
           </div>
 
@@ -387,20 +366,16 @@ Email: XXXXXXXX</textarea>
                 <input type="email" id="hqEmailInput" class="office-input" placeholder="info@company.com">
               </div>
               <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label" for="hqHoursInput">Working Hours <span
-                    class="form-hint">(Optional)</span></label>
+                <label class="form-label" for="hqHoursInput">Working Hours <span class="form-hint">(Optional)</span></label>
                 <input type="text" id="hqHoursInput" class="office-input" placeholder="Mon - Sat, 9:30 AM - 6:30 PM">
               </div>
             </div>
             <div class="form-group" style="margin-top: 1rem; margin-bottom: 1rem;">
-              <label class="form-label" for="hqAddressInput">Headquarters Full Address <span
-                  class="req">*</span></label>
-              <textarea id="hqAddressInput" class="content-textarea" style="min-height: 100px;"
-                placeholder="Building / Street&#10;Area / Landmark&#10;City, State - PIN Code" required></textarea>
+              <label class="form-label" for="hqAddressInput">Headquarters Full Address <span class="req">*</span></label>
+              <textarea id="hqAddressInput" class="content-textarea" style="min-height: 100px;" placeholder="Building / Street&#10;Area / Landmark&#10;City, State - PIN Code" required></textarea>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
-              <label class="form-label" for="hqMapUrlInput">Google Maps Link <span class="form-hint">(Optional —
-                  auto-searches address if left blank)</span></label>
+              <label class="form-label" for="hqMapUrlInput">Google Maps Link <span class="form-hint">(Optional — auto-searches address if left blank)</span></label>
               <input type="url" id="hqMapUrlInput" class="office-input" placeholder="https://maps.google.com/...">
             </div>
           </div>
@@ -408,8 +383,7 @@ Email: XXXXXXXX</textarea>
           <!-- Branches Editor List -->
           <div class="office-branches-editor-header">
             <span class="office-kind-pill office-kind-branch">Branch Offices</span>
-            <button type="button" id="btnAddBranchSecondary" class="btn-icon-action"
-              style="color: #a5b4fc; border-color: rgba(99,102,241,0.4);">
+            <button type="button" id="btnAddBranchSecondary" class="btn-icon-action" style="color: #a5b4fc; border-color: rgba(99,102,241,0.4);">
               + Add Another Branch
             </button>
           </div>
@@ -474,8 +448,7 @@ Email: XXXXXXXX</textarea>
       <form id="editProfileForm">
         <div class="modal-body">
           <p class="edit-notice">
-            ⚡ <strong>Live Update:</strong> Changes saved here will immediately update the live page without changing
-            the QR code or link!
+            ⚡ <strong>Live Update:</strong> Changes saved here will immediately update the live page without changing the QR code or link!
           </p>
           <input type="hidden" id="editProfileIdInput">
 
@@ -485,8 +458,7 @@ Email: XXXXXXXX</textarea>
               Update Photo <span class="form-hint">(Optional — Leave empty to keep current photo)</span>
             </label>
             <div class="edit-photo-flex">
-              <img id="editCurrentPhotoPreview" class="edit-avatar-preview" src="/assets/default-avatar.svg"
-                alt="Current Photo">
+              <img id="editCurrentPhotoPreview" class="edit-avatar-preview" src="/assets/default-avatar.svg" alt="Current Photo">
               <div style="flex:1;">
                 <input type="file" id="editPhotoInput" accept="image/*" class="photo-upload-input-file">
               </div>
@@ -499,8 +471,7 @@ Email: XXXXXXXX</textarea>
               Update Company Logo <span class="form-hint">(Optional — Leave empty to keep current logo)</span>
             </label>
             <div class="edit-photo-flex">
-              <img id="editCurrentLogoPreview" class="edit-logo-preview" src="/assets/isdd-logo-light.png"
-                alt="Current Logo">
+              <img id="editCurrentLogoPreview" class="edit-logo-preview" src="/assets/isdd-logo-light.png" alt="Current Logo">
               <div style="flex:1;">
                 <input type="file" id="editCompanyLogoInput" accept="image/*" class="photo-upload-input-file">
               </div>
@@ -537,5 +508,4 @@ Email: XXXXXXXX</textarea>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="/js/app.js"></script>
 </body>
-
 </html>

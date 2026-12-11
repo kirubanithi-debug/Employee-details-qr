@@ -67,7 +67,7 @@ function writeLocalProfiles() {
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
-  } catch (e) { }
+  } catch (e) {}
 }
 
 function writeLocalOffices(officeData) {
@@ -75,7 +75,7 @@ function writeLocalOffices(officeData) {
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(OFFICES_FILE, JSON.stringify(officeData, null, 2), 'utf8');
-  } catch (e) { }
+  } catch (e) {}
 }
 
 function normalizeLocationItem(item, fallbackName, fallbackId) {
@@ -121,7 +121,7 @@ function initStorage() {
       const rawOffices = fs.readFileSync(OFFICES_FILE, 'utf8');
       memoryOffices = normalizeOfficePayload(JSON.parse(rawOffices));
     }
-  } catch (e) { }
+  } catch (e) {}
 }
 initStorage();
 
@@ -133,7 +133,7 @@ function getLocalNetworkIp() {
         if (net.family === 'IPv4' && !net.internal) return net.address;
       }
     }
-  } catch (e) { }
+  } catch (e) {}
   return 'localhost';
 }
 
@@ -194,7 +194,7 @@ app.get('/api/network-info', async (req, res) => {
     try {
       const { error: oErr } = await supabase.from('office_locations').select('id').limit(1);
       if (!oErr) officesTableOk = true;
-    } catch (e) { }
+    } catch (e) {}
   }
 
   res.json({
@@ -230,7 +230,7 @@ app.post('/api/profiles', upload, async (req, res) => {
         try {
           const ext = path.extname(photoFile.originalname) || '.jpg';
           const fileName = `photo-${id}-${Date.now()}${ext}`;
-
+          
           const { error: uploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, photoFile.buffer, {
@@ -265,7 +265,7 @@ app.post('/api/profiles', upload, async (req, res) => {
         try {
           const ext = path.extname(companyLogoFile.originalname) || '.png';
           const fileName = `logo-${id}-${Date.now()}${ext}`;
-
+          
           const { error: logoUploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, companyLogoFile.buffer, {
@@ -382,7 +382,7 @@ app.get('/api/profiles/:id', async (req, res) => {
         const profiles = JSON.parse(raw);
         profile = profiles[id];
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   if (!profile) {
@@ -428,7 +428,7 @@ app.get('/api/profiles', async (req, res) => {
       const raw = fs.readFileSync(PROFILES_FILE, 'utf8');
       memoryProfiles = JSON.parse(raw) || {};
     }
-  } catch (e) { }
+  } catch (e) {}
 
   list = Object.values(memoryProfiles).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   res.json({ profiles: list });
@@ -474,7 +474,7 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
         try {
           const ext = path.extname(photoFile.originalname) || '.jpg';
           const fileName = `photo-${id}-${Date.now()}${ext}`;
-
+          
           const { error: uploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, photoFile.buffer, {
@@ -507,7 +507,7 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
         try {
           const ext = path.extname(companyLogoFile.originalname) || '.png';
           const fileName = `logo-${id}-${Date.now()}${ext}`;
-
+          
           const { error: logoUploadError } = await supabase.storage
             .from('employee-photos')
             .upload(fileName, companyLogoFile.buffer, {
@@ -593,7 +593,7 @@ app.delete('/api/profiles/:id', async (req, res) => {
       if (fs.existsSync(PROFILES_FILE)) {
         fs.writeFileSync(PROFILES_FILE, JSON.stringify(memoryProfiles, null, 2), 'utf8');
       }
-    } catch (e) { }
+    } catch (e) {}
 
     res.json({ success: true, message: `Profile ${id} deleted successfully.` });
   } catch (err) {
@@ -634,7 +634,7 @@ app.get('/api/offices', async (req, res) => {
         localData = normalizeOfficePayload(JSON.parse(raw));
         memoryOffices = localData;
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 
   res.json({
