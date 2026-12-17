@@ -9,11 +9,31 @@ on:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    if: ${{ vars.APP_URL != '' }}
     steps:
       - name: Ping /api/network-info
         env:
-          APP_URL: ${{ vars.APP_URL }}
+          APP_VAR: ${{ vars.APP_URL }}
+          APP_SECRET: ${{ secrets.APP_URL }}
         run: |
-          CLEAN_URL="${APP_URL%/}"
-          curl --fail --silent --show-error "${CLEAN_URL}/api/network-info"
+          RAW_URL="${APP_VAR:-$APP_SECRET}"
+          CLEAN_URL="$(echo "$RAW_URL" | xargs)"
+          if [ -z "$CLEAN_URL" ]; then
+            echo "ERROR: APP_URL is not set. Add it under Settings -> Secrets and variables -> Actions -> Variables."
+            exit 1
+          fi
+          case "$CLEAN_URL" in
+            http://*|https://*) ;;
+            *) CLEAN_URL="https://${CLEAN_URL}" ;;
+          esac
+          CLEAN_URL="${CLEAN_URL%/}"
+          TARGET="${CLEAN_URL}/api/network-info"
+          echo "Pinging ${TARGET}..."
+          RESPONSE=$(curl -sS -L -w "\nHTTP_CODE:%{http_code}" "$TARGET")
+          HTTP_CODE=$(echo "$RESPONSE" | sed -n 's/^HTTP_CODE://p')
+          BODY=$(echo "$RESPONSE" | sed '/^HTTP_CODE:/d')
+          echo "HTTP Status: ${HTTP_CODE}"
+          echo "Response: ${BODY}"
+          if [ -z "$HTTP_CODE" ] || [ "$HTTP_CODE" -ge 400 ]; then
+            echo "ERROR: Request failed with HTTP ${HTTP_CODE}"
+            exit 1
+          fi
