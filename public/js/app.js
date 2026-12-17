@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!info.supabaseActive && info.isVercel) {
         warnings.push('Supabase env vars (SUPABASE_URL, SUPABASE_KEY) are not set on Vercel — generated links will expire on cold starts.');
       } else if (info.supabaseActive && info.supabaseError) {
-        warnings.push(`Supabase connection issue (${info.supabaseError}). Check if your Supabase project is paused or if supabase_schema.sql has been run.`);
+        warnings.push(info.supabaseError);
       } else if (info.supabaseActive && !info.officesTableOk) {
         warnings.push('Office Locations table (office_locations) is missing in Supabase — run the updated supabase_schema.sql in Supabase SQL Editor.');
       }
@@ -660,9 +660,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let officeState = {
     companyName: 'ISDD',
-    subtitle: 'Headquarters & Branch Offices',
+    subtitle: 'Head Office & Branch Offices',
     companyLogoUrl: '/assets/isdd-logo-light.png',
-    headquarters: { name: 'Corporate Headquarters', address: '', phone: '', email: '', hours: '', mapUrl: '' },
+    headquarters: { name: 'Head Office', address: '', phone: '', email: '', hours: '', mapUrl: '' },
     branches: []
   };
 
@@ -727,9 +727,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function populateOfficeForm() {
     if (officeCompanyNameInput) officeCompanyNameInput.value = officeState.companyName || 'ISDD';
-    if (officeSubtitleInput) officeSubtitleInput.value = officeState.subtitle || 'Headquarters & Branch Offices';
+    if (officeSubtitleInput) officeSubtitleInput.value = officeState.subtitle || 'Head Office & Branch Offices';
     const hq = officeState.headquarters || {};
-    if (hqNameInput) hqNameInput.value = hq.name || 'Corporate Headquarters';
+    if (hqNameInput) hqNameInput.value = hq.name || 'Head Office';
     if (hqPhoneInput) hqPhoneInput.value = hq.phone || '';
     if (hqEmailInput) hqEmailInput.value = hq.email || '';
     if (hqHoursInput) hqHoursInput.value = hq.hours || '';
@@ -869,11 +869,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const payload = {
         companyName: officeCompanyNameInput?.value.trim() || 'ISDD',
-        subtitle: officeSubtitleInput?.value.trim() || 'Headquarters & Branch Offices',
+        subtitle: officeSubtitleInput?.value.trim() || 'Head Office & Branch Offices',
         companyLogoUrl: officeState.companyLogoUrl || '/assets/isdd-logo-light.png',
         headquarters: {
           id: 'HQ',
-          name: hqNameInput?.value.trim() || 'Corporate Headquarters',
+          name: hqNameInput?.value.trim() || 'Head Office',
           phone: hqPhoneInput?.value.trim() || '',
           email: hqEmailInput?.value.trim() || '',
           hours: hqHoursInput?.value.trim() || '',
@@ -884,7 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       if (!payload.headquarters.address.trim()) {
-        showToast('Please enter the Headquarters address.');
+        showToast('Please enter the Head Office address.');
         return;
       }
 
@@ -976,9 +976,10 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.textAlign = 'center';
       ctx.fillText(company, card.width / 2, 130);
 
+      const subtitleText = (officeSubtitleInput?.value || officeState.subtitle || 'Head Office & Branch Offices').trim();
       ctx.fillStyle = '#475569';
       ctx.font = '600 30px sans-serif';
-      ctx.fillText('Headquarters & Branch Offices', card.width / 2, 185);
+      ctx.fillText(subtitleText, card.width / 2, 185);
 
       // QR code centered
       ctx.drawImage(qrTemp, (card.width - 720) / 2, 240, 720, 720);

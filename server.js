@@ -36,11 +36,11 @@ const OFFICES_FILE = path.join(DATA_DIR, 'offices.json');
 
 const DEFAULT_OFFICE_DATA = {
   companyName: 'ISDD',
-  subtitle: 'Headquarters & Branch Offices',
+  subtitle: 'Head Office & Branch Offices',
   companyLogoUrl: '/assets/isdd-logo-light.png',
   headquarters: {
-    name: 'Corporate Headquarters',
-    address: 'Update your Headquarters address in the Office Locations manager.',
+    name: 'Head Office',
+    address: 'Update your Head Office address in the Office Locations manager.',
     phone: '',
     email: '',
     hours: '',
@@ -94,12 +94,12 @@ function normalizeLocationItem(item, fallbackName, fallbackId) {
 function normalizeOfficePayload(payload) {
   const safe = payload && typeof payload === 'object' ? payload : {};
   const branchesRaw = Array.isArray(safe.branches) ? safe.branches : [];
-  const hq = normalizeLocationItem(safe.headquarters, 'Corporate Headquarters', 'HQ');
-  if (!hq.name) hq.name = 'Corporate Headquarters';
+  const hq = normalizeLocationItem(safe.headquarters, 'Head Office', 'HQ');
+  if (!hq.name) hq.name = 'Head Office';
 
   return {
     companyName: String(safe.companyName || 'ISDD').trim() || 'ISDD',
-    subtitle: String(safe.subtitle || 'Headquarters & Branch Offices').trim() || 'Headquarters & Branch Offices',
+    subtitle: String(safe.subtitle || 'Head Office & Branch Offices').trim() || 'Head Office & Branch Offices',
     companyLogoUrl: String(safe.companyLogoUrl || '/assets/isdd-logo-light.png').trim() || '/assets/isdd-logo-light.png',
     headquarters: hq,
     branches: branchesRaw.map((branch, idx) => normalizeLocationItem(branch, `Branch Office ${idx + 1}`, `BR-${idx + 1}`)),
@@ -124,6 +124,15 @@ function initStorage() {
   } catch (e) {}
 }
 initStorage();
+
+function formatSupabaseError(rawMessage) {
+  const msg = String(rawMessage || '').trim();
+  if (!msg) return 'Unknown Supabase error';
+  if (msg.includes('hibernation-pool') || msg.includes('526') || msg.includes('<!DOCTYPE html')) {
+    return "Supabase project is paused/hibernating (Cloudflare Error 526). Open https://supabase.com/dashboard and click 'Restore project' to bring your database and employee QR links back online.";
+  }
+  return msg.length > 220 ? msg.slice(0, 217) + '...' : msg;
+}
 
 function getLocalNetworkIp() {
   try {
@@ -185,10 +194,10 @@ app.get('/api/network-info', async (req, res) => {
   if (supabase) {
     try {
       const { error: pErr } = await supabase.from('employee_profiles').select('id').limit(1);
-      if (pErr) supabaseError = pErr.message;
+      if (pErr) supabaseError = formatSupabaseError(pErr.message);
       else profilesTableOk = true;
     } catch (e) {
-      supabaseError = e.message;
+      supabaseError = formatSupabaseError(e.message);
     }
 
     try {
@@ -316,8 +325,9 @@ app.post('/api/profiles', upload, async (req, res) => {
         }]);
 
       if (dbError) {
-        console.error('Supabase DB Insert Error:', dbError.message);
-        storageWarning = `Supabase save failed (${dbError.message}). Saved locally only.`;
+        const cleanErr = formatSupabaseError(dbError.message);
+        console.error('Supabase DB Insert Error:', cleanErr);
+        storageWarning = `${cleanErr} Saved locally only.`;
         memoryProfiles[id] = newProfile;
         writeLocalProfiles();
       }
@@ -556,8 +566,9 @@ app.put('/api/profiles/:id', upload, async (req, res) => {
         .eq('id', id);
 
       if (dbError) {
-        console.error('Supabase DB Update Error:', dbError.message);
-        storageWarning = `Supabase update failed (${dbError.message}). Saved locally only.`;
+        const cleanErr = formatSupabaseError(dbError.message);
+        console.error('Supabase DB Update Error:', cleanErr);
+        storageWarning = `${cleanErr} Saved locally only.`;
         memoryProfiles[id] = updatedProfile;
         writeLocalProfiles();
       }
@@ -648,7 +659,7 @@ app.put('/api/offices', async (req, res) => {
   try {
     const normalized = normalizeOfficePayload(req.body);
     if (!normalized.headquarters.address) {
-      return res.status(400).json({ error: 'Headquarters address is required.' });
+      return res.status(400).json({ error: 'Head Office address is required.' });
     }
 
     normalized.updatedAt = new Date().toISOString();
@@ -664,8 +675,9 @@ app.put('/api/offices', async (req, res) => {
         }], { onConflict: 'id' });
 
       if (dbError) {
-        console.error('Supabase Office Save Error:', dbError.message);
-        storageWarning = `Supabase save failed (${dbError.message}). Run the updated supabase_schema.sql in Supabase SQL Editor. Saved locally for now.`;
+        const cleanErr = formatSupabaseError(dbError.message);
+        console.error('Supabase Office Save Error:', cleanErr);
+        storageWarning = `${cleanErr} Run the updated supabase_schema.sql if needed. Saved locally for now.`;
         writeLocalOffices(normalized);
       } else {
         writeLocalOffices(normalized);

@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     logoEl.onerror = () => { logoEl.src = '/assets/isdd-logo-light.png'; };
 
     const companyName = offices.companyName || 'ISDD';
-    const subtitle = offices.subtitle || 'Headquarters & Branch Offices';
+    const subtitle = offices.subtitle || 'Head Office & Branch Offices';
     companyTitleEl.textContent = companyName;
     subtitleEl.textContent = subtitle;
     document.title = `${companyName} - ${subtitle}`;
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderLocationCard(loc, { isHq, index }) {
     const item = loc || {};
-    const name = item.name || (isHq ? 'Corporate Headquarters' : `Branch Office ${index}`);
+    const name = item.name || (isHq ? 'Head Office' : `Branch Office ${index}`);
     const address = item.address || 'Address not provided';
     const mapHref = buildMapsUrl(item.mapUrl, address);
 
